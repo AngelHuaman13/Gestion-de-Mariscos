@@ -20,8 +20,12 @@
       </div>
       <div class="hero-actions d-flex gap-2">
         <button id="refreshOrders" class="btn btn-light" type="button"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button>
-        <!-- Botón de cerrar sesión corregido para usar el Logout de Spring Security -->
-        <a th:href="@{/logout}" class="btn btn-outline-light">Cerrar sesión</a>
+        
+        <!-- AQUÍ ESTÁ LA CORRECCIÓN: Formulario POST para el Logout -->
+        <form th:action="@{/logout}" method="post" class="d-inline m-0">
+            <button type="submit" class="btn btn-outline-light">Cerrar sesión</button>
+        </form>
+        
       </div>
     </header>
 
@@ -124,7 +128,6 @@
           }).join('');
           const date = formatDate(read(order, 'fechaPedido', 'fecha_pedido', 'fecha', 'createdAt', 'fechaCreacion', 'created_on'));
           const currentState = getState(order);
-          // Si el backend ya tiene un estado distinto, también se agrega al selector para mostrarlo.
           const statuses = tiendaStatuses.includes(currentState) ? tiendaStatuses : [currentState, ...tiendaStatuses];
           const options = statuses.map(status => `<option value="${escapeHtml(status)}" ${currentState === status ? 'selected' : ''}>${escapeHtml(status)}</option>`).join('');
           const type = read(order, 'tipoEntrega', 'tipo', 'deliveryType');
@@ -188,7 +191,7 @@
 
     document.getElementById('refreshOrders').addEventListener('click', loadOrders);
     
-    // ELIMINAMOS EL SCRIPT DE LOGOUT ANTIGUO PORQUE AHORA ES UN ENLACE DIRECTO EN EL HTML
+    // ELIMINAMOS EL SCRIPT DE LOGOUT ANTIGUO PORQUE AHORA ES UN FORMULARIO POST
     
     loadOrders();
   </script>
