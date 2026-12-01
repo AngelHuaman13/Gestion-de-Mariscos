@@ -34,6 +34,12 @@ public class SecurityConfig {
                 ).permitAll()
                 .anyRequest().permitAll()
             )
+            // AGREGA ESTO: Configuración de Logout para que te mande a la tienda al cerrar sesión
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .logoutSuccessUrl("/") // Te manda a la tienda pública en lugar del login
+                .permitAll()
+            )
             .csrf(csrf -> csrf.disable())
             .headers(headers -> headers
                 .frameOptions(frame -> frame.sameOrigin())
