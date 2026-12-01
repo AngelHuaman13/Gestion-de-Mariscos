@@ -21,8 +21,4 @@ public class HomeController {
         return "registro";
     }
 
-    @GetMapping("/habitaciones")
-    public String habitaciones() {
-        return "habitaciones";
-    }
 }

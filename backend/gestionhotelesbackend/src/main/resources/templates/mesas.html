@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salón | Rinconcito Marino</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link th:href="@{/css/mesas.css}" rel="stylesheet">
+</head>
+<body>
+
+<header class="salon-header">
+  <div class="salon-marca">
+    <img th:src="@{/icons/logo.png}" alt="Rinconcito Marino" height="48">
+    <div>
+      <h1>Salón</h1>
+      <p>Mesas y pedidos del restaurante</p>
+    </div>
+  </div>
+  <div class="salon-acciones">
+    <a class="btn-linea claro" th:href="@{/}">Ir a la tienda</a>
+    <button id="btnActualizar" type="button" class="btn-coral">Actualizar</button>
+  </div>
+</header>
+
+<main class="salon-main">
+  <div id="avisoSesion" class="aviso aviso-alerta" hidden>
+    Necesitas iniciar sesión como administrador para ver el salón.
+    <a href="/login">Ingresar</a>
+  </div>
+  <div id="avisoError" class="aviso aviso-error" role="alert" hidden></div>
+
+  <div class="salon-resumen">
+    <p id="resumenSalon">Cargando mesas…</p>
+    <p class="leyenda">
+      <span class="punto libre"></span>Libre
+      <span class="punto ocupada"></span>Ocupada
+    </p>
+  </div>
+
+  <!-- Oferta de la semana (banner estático) -->
+  <section class="oferta-semana" aria-label="Oferta de la semana">
+    <div class="oferta-contenido">
+      <span class="oferta-etiqueta">Oferta de la semana</span>
+      <h2>Ceviche clásico + ronda marina especial</h2>
+      <p>Ideal para compartir en mesa y abrir pedido al instante con frescura del día.</p>
+    </div>
+    <div class="oferta-destacado">
+      <span class="oferta-precio">Promo del salón</span>
+      <span class="oferta-nota">Disponible en todas las mesas</span>
+    </div>
+  </section>
+
+  <div id="mesasGrid" class="mesas-grid" aria-live="polite"></div>
+</main>
+
+<!-- Ventana de la mesa -->
+<div class="modal fade" id="mesaModal" tabindex="-1" aria-labelledby="mesaTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-lg-down">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="mesaTitulo">Mesa</h2>
+          <p id="mesaSubtitulo" class="subtitulo"></p>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- Mesa libre -->
+        <div id="panelLibre" class="panel-libre" hidden>
+          <img th:src="@{/img/mesa-libre.jpg}" alt="Mesa libre" onerror="this.onerror=null;this.src='/img/placeholder.svg'">
+          <div>
+            <h3>Esta mesa está libre</h3>
+            <p>Al ocuparla se abre un pedido nuevo y puedes empezar a elegir platos de la carta.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px;">
+              <button id="btnOcupar" type="button" class="btn-coral grande">Ocupar mesa</button>
+              <button type="button" class="btn-linea grande" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mesa ocupada: carta + resumen -->
+        <div id="panelPedido" class="pedido-layout" hidden>
+          <section aria-label="Carta">
+            <div id="categorias" class="categorias" role="tablist"></div>
+            <div id="cartaGrid" class="carta-grid"></div>
+          </section>
+
+          <aside class="resumen-col" aria-label="Resumen del pedido">
+            <h3>Pedido de la mesa</h3>
+            <ul id="lineas" class="lineas"></ul>
+            <div class="total-fila">
+              <span>Total</span>
+              <strong id="totalTxt">S/ 0.00</strong>
+            </div>
+            <p id="msgPedido" class="msg" role="status"></p>
+            <div class="acciones">
+              <button id="btnEnviar" type="button" class="btn-coral">Enviar a cocina</button>
+              <button id="btnGuardar" type="button" class="btn-linea">Guardar pedido</button>
+              <button id="btnLiberar" type="button" class="btn-peligro">Liberar mesa</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/mesas.js}"></script>
+</body>
+</html>

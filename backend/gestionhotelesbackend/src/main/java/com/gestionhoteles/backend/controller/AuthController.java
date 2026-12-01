@@ -17,6 +17,28 @@ public class AuthController {
         this.usuarioService = usuarioService;
     }
 
+    @PostMapping("/login")
+    public String procesarLogin(
+            @RequestParam String email,
+            @RequestParam String password,
+            HttpSession session) {
+
+        Usuario usuario = usuarioService.autenticar(email, password);
+        if (usuario == null) {
+            return "redirect:/login?error";
+        }
+
+        session.setAttribute("usuarioId", usuario.getId());
+        session.setAttribute("usuarioNombre", usuario.getNombre());
+        session.setAttribute("usuarioRol", usuario.getRol());
+        session.setAttribute("admin", usuario.isAdmin());
+
+        if (usuario.isAdmin()) {
+            return "redirect:/admin/pedidos";
+        }
+        return "redirect:/";
+    }
+
     @PostMapping("/registro")
     public String procesarRegistro(
             @RequestParam String nombre,
@@ -105,7 +127,7 @@ public class AuthController {
             session.setAttribute("usuarioNombre", usuario.getNombre());
             session.setAttribute("usuarioRol", usuario.getRol());
 
-            return "redirect:/habitaciones";
+            return "redirect:/";
 
         } catch (Exception e) {
 

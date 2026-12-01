@@ -48,6 +48,19 @@ public class UsuarioService {
         return usuarioRepository.findByEmail(email).orElse(null);
     }
 
+    public Usuario autenticar(String email, String password) {
+        if (email == null || password == null) {
+            return null;
+        }
+
+        Usuario usuario = buscarPorEmail(email.trim());
+        if (usuario == null || !passwordEncoder.matches(password, usuario.getPassword())) {
+            return null;
+        }
+
+        return usuario;
+    }
+
     public Usuario buscarPorId(Long id) {
         return usuarioRepository.findById(id).orElse(null);
     }
