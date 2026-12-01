@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedidos | Administración</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link th:href="@{/css/admin-pedidos.css}" rel="stylesheet">
+</head>
+<body class="admin-page">
+  <main class="container py-4 py-lg-5 flex-grow-1">
+    <header class="admin-hero d-flex flex-wrap align-items-end justify-content-between gap-4 mb-4">
+      <div class="hero-copy">
+        <!-- Botón para volver a la tienda sin cerrar sesión -->
+        <a th:href="@{/}" class="back-link">← Volver a la tienda</a>
+        <p class="hero-eyebrow">RINCONCITO MARINO · ADMINISTRACIÓN</p>
+        <h1>Pedidos recibidos</h1>
+        <p class="hero-subtitle">Revisa lo que pidieron tus clientes y mantén cada pedido al día.</p>
+      </div>
+      <div class="hero-actions d-flex gap-2">
+        <button id="refreshOrders" class="btn btn-light" type="button"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button>
+        <!-- Botón de cerrar sesión corregido para usar el Logout de Spring Security -->
+        <a th:href="@{/logout}" class="btn btn-outline-light">Cerrar sesión</a>
+      </div>
+    </header>
+
+    <div class="orders-summary mb-3"><span class="summary-dot"></span><span id="orderCount">Pedidos en el sistema</span></div>
+    <div id="pageMessage" class="alert alert-info" role="status">Cargando pedidos…</div>
+    <section class="orders-section">
+      <h2>Pedidos de la tienda</h2>
+      <div class="card border-0 shadow-sm">
+       <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Pedido</th><th>Cliente</th><th>Detalle</th><th>Entrega</th><th>Total</th><th>Estado</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+       </div>
+      </div>
+    </section>
+    <section class="orders-section">
+      <h2>Pedidos en mesa</h2>
+      <div class="card border-0 shadow-sm">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Comanda</th><th>Mesa</th><th>Hora</th><th>Platos</th><th>Total</th><th>Estado</th></tr></thead>
+          <tbody id="tableOrdersBody"></tbody>
+        </table>
+      </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="admin-footer">
+    <a th:href="@{/}" class="footer-brand">
+      <img th:src="@{/icons/logo2.png}" alt="Rinconcito Marino">
+    </a>
+    <p class="mb-1">Rinconcito Marino</p>
+    <small>Panel privado de pedidos · Lima, Perú</small>
+  </footer>
+
+  <script>
+    const orderCount = document.getElementById('orderCount');
+    const body = document.getElementById('ordersBody');
+    const tableOrdersBody = document.getElementById('tableOrdersBody');
+    const message = document.getElementById('pageMessage');
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+    const money = value => `S/ ${Number(value || 0).toFixed(2)}`;
+    const read = (object, ...keys) => {
+      for (const key of keys) {
+        const value = object?.[key];
+        if (value !== undefined && value !== null && value !== '') return value;
+      }
+      return '';
+    };
+    const asList = payload => {
+      if (Array.isArray(payload)) return payload;
+      for (const key of ['content', 'data', 'pedidos', 'orders', 'results']) {
+        if (Array.isArray(payload?.[key])) return payload[key];
+      }
+      return [];
+    };
+    const formatDate = value => {
+      if (!value) return '—';
+      const date = Array.isArray(value)
+        ? new Date(value[0], (value[1] || 1) - 1, value[2] || 1, value[3] || 0, value[4] || 0, value[5] || 0)
+        : new Date(value);
+      return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('es-PE');
+    };
+    const getItems = order => {
+      const items = read(order, 'items', 'detalles', 'detallePedido', 'productos');
+      if (Array.isArray(items)) return items;
+      return Array.isArray(items?.content) ? items.content : [];
+    };
+    const getState = order => String(read(order, 'estado', 'status', 'estadoPedido') || 'Pendiente').trim();
+    const tiendaStatuses = ['Pendiente', 'En espera', 'Preparando', 'En cocina', 'Entregado', 'Listo', 'Cancelado'];
+
+    async function loadOrders() {
+      message.className = 'alert alert-info';
+      message.hidden = false;
+      message.textContent = 'Cargando pedidos…';
+      try {
+        const [ordersResponse, tablesResponse] = await Promise.all([
+          fetch('/api/pedidos'),
+          fetch('/api/admin/comandas')
+        ]);
+        if (ordersResponse.status === 401 || tablesResponse.status === 401) { location.href = '/login'; return; }
+        if (!ordersResponse.ok || !tablesResponse.ok) throw new Error('No se pudieron cargar los pedidos.');
+        const [ordersPayload, tablesPayload] = await Promise.all([ordersResponse.json(), tablesResponse.json()]);
+        const orders = asList(ordersPayload);
+        const tableOrders = asList(tablesPayload);
+        const pending = orders.filter(order => ['pendiente', 'en espera'].includes(getState(order).toLocaleLowerCase('es'))).length
+          + tableOrders.filter(order => ['EN_COCINA', 'ABIERTA'].includes(order.estado)).length;
+        orderCount.textContent = `${orders.length} pedidos de tienda · ${tableOrders.length} comandas en mesa · ${pending} pendientes`;
+        body.innerHTML = orders.map(order => {
+          const id = read(order, 'idPedido', 'pedidoId', 'id', 'orderId');
+          const client = read(order, 'nombreCliente', 'nombre', 'customerName') || (typeof order.cliente === 'string' ? order.cliente : order.cliente?.nombre) || 'Cliente';
+          const items = getItems(order).map(item => {
+            const product = item.producto || item.plato || {};
+            const name = read(product, 'nombre') || (typeof item.producto === 'string' ? item.producto : '') || read(item, 'nombreProducto', 'nombre') || 'Producto';
+            const quantity = read(item, 'cantidad', 'quantity') || 1;
+            const subtotal = read(item, 'subtotal', 'total') || Number(read(item, 'precioUnitario', 'precio') || 0) * Number(quantity);
+            return `<li>${escapeHtml(quantity)} × ${escapeHtml(name)} — ${money(subtotal)}</li>`;
+          }).join('');
+          const date = formatDate(read(order, 'fechaPedido', 'fecha_pedido', 'fecha', 'createdAt', 'fechaCreacion', 'created_on'));
+          const currentState = getState(order);
+          // Si el backend ya tiene un estado distinto, también se agrega al selector para mostrarlo.
+          const statuses = tiendaStatuses.includes(currentState) ? tiendaStatuses : [currentState, ...tiendaStatuses];
+          const options = statuses.map(status => `<option value="${escapeHtml(status)}" ${currentState === status ? 'selected' : ''}>${escapeHtml(status)}</option>`).join('');
+          const type = read(order, 'tipoEntrega', 'tipo', 'deliveryType');
+          const address = read(order, 'direccion', 'address');
+          const phone = read(order, 'telefono', 'phone');
+          const email = read(order, 'email', 'correo');
+          const total = read(order, 'total', 'montoTotal', 'totalPedido');
+          return `<tr>
+            <td><strong>#${escapeHtml(id)}</strong><div class="small text-secondary">${escapeHtml(date)}</div></td>
+            <td><strong>${escapeHtml(client)}</strong><div>${escapeHtml(phone)}</div><div class="small text-secondary">${escapeHtml(email)}</div></td>
+            <td><ul class="items-list">${items || '<li>Sin detalle</li>'}</ul></td>
+            <td>${escapeHtml(type)}${address ? `<div class="small text-secondary">${escapeHtml(address)}</div>` : ''}</td>
+            <td><strong>${money(total)}</strong></td>
+            <td><select class="form-select form-select-sm order-status" data-id="${escapeHtml(id)}">${options}</select></td>
+          </tr>`;
+        }).join('');
+        if (!orders.length) {
+          body.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-4">No hay pedidos de tienda todavía. Revisa la tabla de comandas en mesa si el pedido se hizo desde “Mesas”.</td></tr>';
+        }
+        const estadosMesa = {ABIERTA: 'En curso', EN_COCINA: 'En cocina', LISTO: 'Listo', SERVIDO: 'Servido'};
+        tableOrdersBody.innerHTML = tableOrders.map(order => {
+          const date = order.fecha ? new Date(order.fecha).toLocaleString('es-PE') : '—';
+          const items = (order.items || []).map(item => `<li>${escapeHtml(item.cantidad)} × ${escapeHtml(item.nombre)} — ${money(item.subtotal)}</li>`).join('');
+          return `<tr>
+            <td><strong>#${escapeHtml(order.idComanda)}</strong></td>
+            <td><span class="table-number">Mesa ${escapeHtml(order.numeroMesa)}</span></td>
+            <td>${escapeHtml(date)}</td>
+            <td><ul class="items-list">${items || '<li>Sin detalle</li>'}</ul></td>
+            <td><strong>${money(order.total)}</strong></td>
+            <td><span class="table-status">${escapeHtml(estadosMesa[order.estado] || order.estado)}</span></td>
+          </tr>`;
+        }).join('');
+        if (!tableOrders.length) {
+          tableOrdersBody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-4">Todavía no hay comandas activas con platos.</td></tr>';
+        }
+        const total = orders.length + tableOrders.length;
+        message.hidden = total > 0;
+        if (!total) { message.className = 'alert alert-light'; message.textContent = 'Todavía no hay pedidos de tienda ni comandas de mesa.'; }
+      } catch (error) {
+        message.hidden = false;
+        message.className = 'alert alert-danger';
+        message.textContent = error.message;
+      }
+    }
+
+    body.addEventListener('change', async event => {
+      if (!event.target.matches('.order-status')) return;
+      const select = event.target;
+      select.disabled = true;
+      try {
+        const response = await fetch(`/api/pedidos/${select.dataset.id}/estado`, {
+          method: 'PATCH', headers: {'Content-Type':'application/json'}, body: JSON.stringify({estado: select.value})
+        });
+        if (response.status === 401) { location.href = '/login'; return; }
+        if (!response.ok) throw new Error('No se pudo actualizar el estado.');
+      } catch (error) {
+        alert(error.message);
+        loadOrders();
+      } finally { select.disabled = false; }
+    });
+
+    document.getElementById('refreshOrders').addEventListener('click', loadOrders);
+    
+    // ELIMINAMOS EL SCRIPT DE LOGOUT ANTIGUO PORQUE AHORA ES UN ENLACE DIRECTO EN EL HTML
+    
+    loadOrders();
+  </script>
+</body>
+</html>

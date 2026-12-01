@@ -15,6 +15,76 @@ document.addEventListener('DOMContentLoaded', () => {
     return response.status === 204 ? null : response.json();
   }
 
+  // Seguimiento del último pedido creado en esta sesión.
+  const trackingPanel = document.getElementById('orderTrackingPanel');
+  const trackingKey = 'rinconcitoPedidoActual';
+  let trackingInterval = null;
+  const normalizeStatus = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_-]+/g, ' ').trim().toLowerCase();
+  const trackingViews = {
+    pendiente: { label: 'Pendiente', title: 'Tu pedido fue recibido', text: 'Tu pedido ha sido recibido. Pronto empezaremos a prepararlo.', image: '/img/atencion.png', alt: 'Atención al cliente recibiendo el pedido' },
+    'en espera': { label: 'En espera', title: 'Tu pedido fue recibido', text: 'Tu pedido ha sido recibido. Pronto empezaremos a prepararlo.', image: '/img/atencion.png', alt: 'Atención al cliente recibiendo el pedido' },
+    preparando: { label: 'Preparando', title: 'Estamos preparando tu pedido', text: '¡Estamos preparando tu pedido con mucho cuidado!', image: '/img/cocinero.png', alt: 'Cocinero preparando un pedido' },
+    'en cocina': { label: 'En cocina', title: 'Estamos preparando tu pedido', text: '¡Estamos preparando tu pedido con mucho cuidado!', image: '/img/cocinero.png', alt: 'Cocinero preparando un pedido' },
+    entregado: { label: 'Entregado', title: 'Tu pedido está listo', text: '¡Tu pedido está listo! Puedes recogerlo o esperar a nuestro repartidor.', image: '/img/platosmarinos.png', alt: 'Plato marino listo para entregar' },
+    listo: { label: 'Listo', title: 'Tu pedido está listo', text: '¡Tu pedido está listo! Puedes recogerlo o esperar a nuestro repartidor.', image: '/img/platosmarinos.png', alt: 'Plato marino listo para entregar' },
+    cancelado: { label: 'Cancelado', title: 'Pedido cancelado', text: 'El restaurante canceló este pedido. Comunícate con nosotros si necesitas ayuda.', image: '/img/atencion.png', alt: 'Atención al cliente' }
+  };
+
+  function showTracking(order, expectedId) {
+    const rawStatus = order.estado ?? order.status ?? order.estadoPedido ?? 'Pendiente';
+    const key = normalizeStatus(rawStatus);
+    const view = trackingViews[key] || {
+      label: String(rawStatus), title: 'Estamos actualizando tu pedido',
+      text: `El estado actual es “${rawStatus}”. Seguiremos actualizando la información.`,
+      image: '/img/atencion.png', alt: 'Seguimiento del pedido'
+    };
+    trackingPanel.hidden = false;
+    document.getElementById('trackingOrderId').textContent = `#${order.idPedido ?? order.id ?? expectedId}`;
+    document.getElementById('trackingImage').src = view.image;
+    document.getElementById('trackingImage').alt = view.alt;
+    document.getElementById('trackingTitle').textContent = view.title;
+    document.getElementById('trackingDescription').textContent = view.text;
+    document.getElementById('trackingState').textContent = view.label;
+
+    if (['entregado', 'listo', 'cancelado'].includes(key) && trackingInterval) {
+      clearInterval(trackingInterval);
+      trackingInterval = null;
+    }
+  }
+
+  async function refreshTrackedOrder(id) {
+    try {
+      const response = await fetch(`${api}/pedidos/${encodeURIComponent(id)}/seguimiento`);
+      if (response.status === 404) {
+        if (trackingInterval) clearInterval(trackingInterval);
+        trackingInterval = null;
+        localStorage.removeItem(trackingKey);
+        document.getElementById('trackingTitle').textContent = 'No encontramos este pedido';
+        document.getElementById('trackingDescription').textContent = 'Vuelve a realizar el pedido desde este navegador para seguir su estado.';
+        return;
+      }
+      if (!response.ok) throw new Error('No se pudo consultar el estado del pedido.');
+      showTracking(await response.json(), id);
+    } catch (error) {
+      document.getElementById('trackingDescription').textContent = error.message;
+    }
+  }
+
+  function startOrderTracking(id) {
+    if (!id) return;
+    localStorage.setItem(trackingKey, id);
+    trackingPanel.hidden = false;
+    document.getElementById('trackingOrderId').textContent = `#${id}`;
+    document.getElementById('trackingDescription').textContent = 'Consultando el estado de tu pedido…';
+    if (trackingInterval) clearInterval(trackingInterval);
+    refreshTrackedOrder(id);
+    trackingInterval = setInterval(() => refreshTrackedOrder(id), 8000);
+    setTimeout(() => trackingPanel.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+  }
+
+  const savedOrderId = localStorage.getItem(trackingKey);
+  if (savedOrderId) startOrderTracking(savedOrderId);
+
   async function loadProducts(term = '') {
     grid.innerHTML = '<p class="text-center">Cargando productos…</p>';
     try {
@@ -104,6 +174,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const result = await request(`${api}/pedidos`, { method: 'POST', body: JSON.stringify(payload) });
       message.className = 'text-success mt-2';
       message.textContent = `Pedido #${result.idPedido} recibido. Estado: ${result.estado}. ${payload.solicitarLlamada ? 'Registramos tu solicitud de llamada para confirmar.' : 'El local debe confirmar la disponibilidad.'}`;
+      startOrderTracking(result.idPedido);
+      bootstrap.Offcanvas.getInstance(document.getElementById('cartPanel'))?.hide();
       cartItems.length = 0; renderCart(); form.reset(); syncDeliveryFields(); loadProducts(document.getElementById('searchInput').value.trim());
     } catch (error) { message.className = 'text-danger mt-2'; message.textContent = error.message; }
     finally { submit.disabled = false; }
@@ -129,14 +201,6 @@ document.addEventListener('DOMContentLoaded', () => {
       reservationForm.reset();
     } catch (error) { message.className = 'small text-danger'; message.textContent = error.message; }
     finally { submit.disabled = false; }
-  });
-
-  document.getElementById('toggleAdmin').addEventListener('click', () => { const section = document.getElementById('adminSection'); section.hidden = !section.hidden; if (!section.hidden) section.scrollIntoView({ behavior: 'smooth' }); });
-  document.getElementById('adminForm').addEventListener('submit', async event => {
-    event.preventDefault(); const f = event.currentTarget; if (!f.reportValidity()) return;
-    const data = new FormData(f); const product = Object.fromEntries(data.entries()); product.precio = Number(product.precio); product.stock = Number(product.stock); product.activo = true;
-    try { await request(`${api}/productos`, { method: 'POST', body: JSON.stringify(product) }); document.getElementById('adminMessage').className = 'ms-3 text-success'; document.getElementById('adminMessage').textContent = 'Producto guardado.'; f.reset(); loadProducts(); }
-    catch (error) { document.getElementById('adminMessage').className = 'ms-3 text-danger'; document.getElementById('adminMessage').textContent = error.message; }
   });
   document.getElementById('contactForm').addEventListener('submit', async event => {
     event.preventDefault();

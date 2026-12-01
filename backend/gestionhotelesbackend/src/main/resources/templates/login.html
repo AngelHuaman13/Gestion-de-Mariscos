@@ -76,7 +76,7 @@
 
                         <!--
                           FORMULARIO DE LOGIN
-                          Spring Security maneja POST /login automáticamente.
+                          AuthController valida la cuenta contra los usuarios de MySQL.
                           Redirige aquí con ?error si falla la autenticación.
                         -->
                         <form th:action="@{/login}" method="post">
@@ -94,8 +94,8 @@
 
                             <!--
                               Campo: Contraseña
-                              name="password" → debe coincidir con @RequestParam String password
-                                en AuthController.procesarLogin().
+                              name="password" → debe coincidir con el parámetro password
+                                de AuthController.procesarLogin().
                               type="password" → oculta los caracteres mientras se escribe.
                             -->
                             <div class="mb-3">

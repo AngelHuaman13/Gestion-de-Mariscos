@@ -1,11 +1,40 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<body><div th:fragment="navbar">
-<nav class="navbar navbar-expand-lg"><div class="container">
-<a class="navbar-brand" th:href="@{/}"><img th:src="@{/icons/logo2.png}" alt="Rinconcito Marino" class="brand-logo"></a>
-<button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Abrir menú"><span class="navbar-toggler-icon"></span></button>
-<div class="collapse navbar-collapse" id="navbarNav"><ul class="navbar-nav mx-auto">
-<li class="nav-item"><a class="nav-link" href="#productos">Productos</a></li><li class="nav-item"><a class="nav-link" href="#reservas">Reservas</a></li><li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
-<li class="nav-item"><button class="nav-link" type="button" id="toggleAdmin">Admin</button></li></ul>
-<form class="nav-search d-flex" role="search" onsubmit="return false"><i class="bi bi-search nav-search-icon"></i><input id="searchInput" type="search" class="nav-search-input" placeholder="Buscar productos..." aria-label="Buscar productos"></form>
-</div></div></nav></div></body></html>
+
+<body>
+  <div th:fragment="navbar">
+    <nav class="navbar navbar-expand-lg">
+      <div class="container">
+
+        <a class="navbar-brand" th:href="@{/}">
+          <img th:src="@{/icons/logo2.png}" alt="Rinconcito Marino" class="brand-logo">
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Abrir menú">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav mx-auto">
+            <li class="nav-item"><a class="nav-link" href="#productos">Productos</a></li>
+            <li class="nav-item"><a class="nav-link" href="#reservas">Reservas</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/mesas}">Mesas</a></li>
+            <li class="nav-item"><a class="nav-link" href="#contacto">Contacto</a></li>
+            
+            <!-- AQUÍ ESTÁ LA CORRECCIÓN: Apunta a /login en lugar de /admin-login.html -->
+            <li class="nav-item"><a class="nav-link" th:href="@{/login}">Admin</a></li>
+            
+          </ul>
+
+          <form class="nav-search d-flex" role="search" onsubmit="return false">
+            <i class="bi bi-search nav-search-icon"></i>
+            <input id="searchInput" type="search" class="nav-search-input" placeholder="Buscar productos..." aria-label="Buscar productos">
+          </form>
+        </div>
+
+      </div>
+    </nav>
+  </div>
+</body>
+
+</html>
