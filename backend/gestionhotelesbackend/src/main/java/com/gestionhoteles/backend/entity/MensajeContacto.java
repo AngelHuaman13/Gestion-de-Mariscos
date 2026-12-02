@@ -46,6 +46,10 @@ public class MensajeContacto {
 
     private LocalDateTime fechaEnvio;
 
+    /** El administrador lo marca al revisarlo en la bandeja de entrada. */
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean leido;
+
     @PrePersist
     void crearFecha() {
         if (fechaEnvio == null) {

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Productos | Rinconcito Marino</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link th:href="@{/css/navbar.css}" rel="stylesheet"><link th:href="@{/css/index.css}" rel="stylesheet"><link th:href="@{/css/productos.css}" rel="stylesheet">
+<link th:href="@{/css/theme-dark.css}" rel="stylesheet"><script th:src="@{/js/theme.js}"></script>
+</head><body class="d-flex flex-column min-vh-100">
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<main>
+<header class="productos-hero">
+  <p class="hero-eyebrow">DEL MAR A TU MESA</p>
+  <h1>Nuestros productos</h1>
+  <p>Mariscos frescos, congelados y platos listos para llevar. Agrégalos al carrito y elige delivery o recojo en tienda.</p>
+</header>
+
+<section id="productos" class="container productos-section my-5">
+  <div class="productos-toolbar">
+    <div id="productFilters" class="filter-chips" role="group" aria-label="Filtrar por tipo">
+      <button type="button" class="filter-chip active" data-filter="Todos">Todos</button>
+      <button type="button" class="filter-chip" data-filter="Fresco"><i class="bi bi-droplet me-1"></i>Frescos</button>
+      <button type="button" class="filter-chip" data-filter="Congelado"><i class="bi bi-snow me-1"></i>Congelados</button>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <span id="productCount" class="product-count"></span>
+      <select id="productSort" class="form-select" aria-label="Ordenar productos">
+        <option value="">Ordenar: destacados</option>
+        <option value="precio-asc">Precio: menor a mayor</option>
+        <option value="precio-desc">Precio: mayor a menor</option>
+        <option value="nombre">Nombre (A–Z)</option>
+      </select>
+    </div>
+  </div>
+  <div id="productGrid" class="row g-4"><p class="text-center">Cargando productos…</p></div>
+</section>
+
+<section id="orderTrackingPanel" class="container my-5" hidden aria-live="polite"><div class="order-tracking-card text-center"><span class="tracking-kicker">Seguimiento en vivo</span><h2 class="section-title mt-2">Estado de tu pedido <span id="trackingOrderId"></span></h2><img id="trackingImage" class="tracking-image" src="/img/atencion.png" alt="Estamos recibiendo tu pedido"><h3 id="trackingTitle" class="tracking-title">Tu pedido fue recibido</h3><p id="trackingDescription" class="tracking-description" role="status">Tu pedido ha sido recibido. Pronto empezaremos a prepararlo.</p><span id="trackingState" class="tracking-state">Pendiente</span></div></section>
+</main>
+<footer class="footer text-white text-center p-4 mt-auto"><div class="mb-2"><img th:src="@{/icons/logo.png}" alt="Logo" style="height:60px;"></div><p class="mb-0">© 2026 Rinconcito Marino · Lima, Perú</p></footer>
+<button id="cartButton" class="btn-carrito-flotante" type="button" data-bs-toggle="offcanvas" data-bs-target="#cartPanel" aria-label="Abrir carrito"><i class="bi bi-cart3"></i><span id="cartCount" class="carrito-contador">0</span></button>
+<div class="offcanvas offcanvas-end carrito-panel" tabindex="-1" id="cartPanel" aria-labelledby="cartTitle">
+  <div class="offcanvas-header carrito-header">
+    <div>
+      <h2 id="cartTitle" class="offcanvas-title h5 mb-0"><i class="bi bi-bag-heart me-2"></i>Tu carrito</h2>
+      <small id="cartHeaderCount" class="carrito-header-sub">0 productos</small>
+    </div>
+    <button class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+
+    <!-- Paso 1: carrito -->
+    <div id="cartEmpty" class="carrito-vacio text-center">
+      <i class="bi bi-cart-x"></i>
+      <p class="fw-semibold mb-1">Tu carrito está vacío</p>
+      <p class="small mb-3">Agrega tus mariscos favoritos para empezar.</p>
+      <button id="cartBrowse" type="button" class="btn btn-chalet btn-sm px-4">Ver productos</button>
+    </div>
+    <ul id="cartItems" class="list-unstyled carrito-lista mb-0"></ul>
+    <div id="cartSummary" class="carrito-resumen mt-auto" hidden>
+      <div class="carrito-linea"><span>Subtotal (<span id="cartUnits">0</span> unid.)</span><span id="cartSubtotal">S/ 0.00</span></div>
+      <div class="carrito-linea carrito-linea-nota"><span>Delivery</span><span>Se coordina por teléfono</span></div>
+      <div class="carrito-linea carrito-linea-total"><span>Total</span><strong id="cartTotal" class="carrito-total"></strong></div>
+      <button id="checkoutButton" type="button" class="btn btn-chalet w-100"><i class="bi bi-bag-check me-1"></i>Finalizar pedido</button>
+      <button id="clearCart" type="button" class="btn btn-vaciar w-100 mt-2"><i class="bi bi-trash3 me-1"></i>Vaciar carrito</button>
+    </div>
+
+    <!-- Paso 2: datos del pedido -->
+    <form id="checkoutForm" class="carrito-checkout" novalidate hidden>
+      <div class="carrito-pasos">
+        <span class="paso hecho"><i class="bi bi-check-lg"></i> Carrito</span>
+        <span class="paso-linea"></span>
+        <span class="paso activo"><b>2</b> Tus datos</span>
+      </div>
+      <button id="backToCart" type="button" class="carrito-volver"><i class="bi bi-arrow-left me-1"></i>Volver al carrito</button>
+      <div class="carrito-mini-resumen">
+        <span><i class="bi bi-bag me-1"></i><span id="checkoutUnits">0</span> productos</span>
+        <strong id="checkoutTotal">S/ 0.00</strong>
+      </div>
+
+      <h3 class="h6 carrito-subtitulo">¿Cómo lo recibes?</h3>
+      <div class="entrega-opciones">
+        <label class="entrega-card">
+          <input type="radio" name="orderDelivery" value="Delivery" checked>
+          <span class="entrega-contenido"><i class="bi bi-scooter"></i><strong>Delivery</strong><small>Te lo llevamos</small></span>
+        </label>
+        <label class="entrega-card">
+          <input type="radio" name="orderDelivery" value="Recojo en tienda">
+          <span class="entrega-contenido"><i class="bi bi-shop"></i><strong>Recojo</strong><small>En tienda</small></span>
+        </label>
+      </div>
+
+      <h3 class="h6 carrito-subtitulo">Tus datos</h3>
+      <label class="form-label" for="orderName">Nombre</label>
+      <input id="orderName" class="form-control" maxlength="100" autocomplete="name" placeholder="Tu nombre" required>
+      <label class="form-label" for="orderPhone">Teléfono</label>
+      <input id="orderPhone" class="form-control" type="tel" maxlength="30" autocomplete="tel" placeholder="999 999 999" required>
+      <div id="pickupNote" class="carrito-nota" hidden><i class="bi bi-info-circle me-1"></i>El local confirmará por teléfono el horario de recojo.</div>
+      <div id="deliveryAddressWrap">
+        <label class="form-label" for="orderAddress">Dirección de entrega</label>
+        <textarea id="orderAddress" class="form-control" maxlength="255" rows="2" placeholder="Calle, número, distrito y referencia"></textarea>
+        <div class="carrito-nota"><i class="bi bi-info-circle me-1"></i>El costo y la cobertura del delivery se coordinan por teléfono.</div>
+      </div>
+      <div class="form-check my-3">
+        <input id="orderCallBack" class="form-check-input" type="checkbox" checked>
+        <label class="form-check-label" for="orderCallBack">Quiero que me llamen para confirmar el pedido</label>
+      </div>
+      <button id="orderSubmit" type="submit" class="btn btn-chalet w-100"><i class="bi bi-send me-1"></i>Enviar pedido · <span id="orderSubmitTotal">S/ 0.00</span></button>
+      <p id="orderMessage" role="status" aria-live="polite" class="mt-2 mb-0"></p>
+    </form>
+
+    <!-- Paso 3: pedido confirmado -->
+    <div id="orderDone" class="carrito-confirmacion text-center" hidden>
+      <div class="confirmacion-icono"><i class="bi bi-check-lg"></i></div>
+      <h3 class="h4">¡Pedido recibido!</h3>
+      <p class="mb-1">Tu número de pedido es <strong id="doneId">#0</strong></p>
+      <p class="confirmacion-total" id="doneTotal">S/ 0.00</p>
+      <p class="small text-secondary" id="doneText"></p>
+      <button id="doneTracking" type="button" class="btn btn-chalet w-100"><i class="bi bi-geo-alt me-1"></i>Ver seguimiento</button>
+      <button id="doneContinue" type="button" class="btn btn-vaciar w-100 mt-2">Seguir comprando</button>
+    </div>
+
+  </div>
+</div><div class="toast-container position-fixed bottom-0 start-0 p-3"><div id="shopToast" class="toast carrito-toast"><div class="toast-body" id="shopToastText"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script><script th:src="@{/js/tienda.js}"></script>
+</body></html>

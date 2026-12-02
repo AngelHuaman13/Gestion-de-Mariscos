@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Administración</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link th:href="@{/css/admin-dashboard.css}" rel="stylesheet">
+<script th:src="@{/js/theme.js}"></script>
+</head>
+<body class="dash">
+
+  <!-- ===== Barra lateral ===== -->
+  <aside class="dash-sidebar">
+    <a th:href="@{/}" class="dash-brand">
+      <img th:src="@{/icons/logo2.png}" alt="Rinconcito Marino">
+    </a>
+    <nav class="dash-nav">
+      <a th:href="@{/admin/dashboard}" class="active"><i class="bi bi-grid-1x2"></i><span>Resumen</span></a>
+      <a th:href="@{/admin/pedidos}"><i class="bi bi-receipt"></i><span>Pedidos</span></a>
+      <a href="/#productos"><i class="bi bi-basket"></i><span>Productos</span></a>
+      <a th:href="@{/mesas}"><i class="bi bi-grid-3x3-gap"></i><span>Mesas</span></a>
+      <a href="#reservas"><i class="bi bi-calendar-event"></i><span>Reservas</span></a>
+    </nav>
+    <div class="dash-sidebar-footer">
+      <a th:href="@{/}" class="dash-link-store"><i class="bi bi-shop"></i><span>Ver tienda</span></a>
+      <form th:action="@{/logout}" method="post" class="m-0">
+        <button type="submit" class="dash-logout"><i class="bi bi-box-arrow-right"></i><span>Cerrar sesión</span></button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- ===== Contenido ===== -->
+  <main class="dash-main">
+    <header class="dash-header">
+      <div>
+        <p class="dash-eyebrow">RINCONCITO MARINO · ADMINISTRACIÓN</p>
+        <h1>Resumen del día</h1>
+        <p id="dashDate" class="dash-subtitle">—</p>
+      </div>
+      <div class="dash-actions">
+        <button class="btn btn-dash" type="button" data-theme-toggle aria-label="Cambiar entre modo claro y oscuro"><i class="bi bi-moon-stars"></i></button>
+        <button id="refreshDash" class="btn btn-dash" type="button"><i class="bi bi-arrow-clockwise me-1"></i>Actualizar</button>
+      </div>
+    </header>
+
+    <div id="dashMessage" class="alert alert-info" role="status">Cargando indicadores…</div>
+
+    <!-- Indicadores -->
+    <section class="kpi-grid" aria-label="Indicadores generales">
+      <article class="kpi kpi-coral">
+        <div class="kpi-icon"><i class="bi bi-cash-coin"></i></div>
+        <div><p class="kpi-label">Ventas de hoy (tienda)</p><p class="kpi-value" id="kpiVentas">—</p><p class="kpi-note" id="kpiVentasNota"></p></div>
+      </article>
+      <article class="kpi kpi-navy">
+        <div class="kpi-icon"><i class="bi bi-bag-check"></i></div>
+        <div><p class="kpi-label">Pedidos de hoy</p><p class="kpi-value" id="kpiPedidos">—</p><p class="kpi-note" id="kpiPedidosNota"></p></div>
+      </article>
+      <article class="kpi kpi-teal">
+        <div class="kpi-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+        <div><p class="kpi-label">Mesas ocupadas</p><p class="kpi-value" id="kpiMesas">—</p><p class="kpi-note" id="kpiMesasNota"></p></div>
+      </article>
+      <article class="kpi kpi-sand">
+        <div class="kpi-icon"><i class="bi bi-calendar-check"></i></div>
+        <div><p class="kpi-label">Reservas de hoy</p><p class="kpi-value" id="kpiReservas">—</p><p class="kpi-note" id="kpiReservasNota"></p></div>
+      </article>
+    </section>
+
+    <section class="dash-grid">
+      <!-- Ultimos pedidos -->
+      <article class="dash-card dash-span-2">
+        <div class="dash-card-head">
+          <h2><i class="bi bi-receipt me-2"></i>Últimos pedidos</h2>
+          <a th:href="@{/admin/pedidos}" class="dash-more">Ver todos <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="table-responsive">
+          <table class="table dash-table align-middle mb-0">
+            <thead><tr><th>Pedido</th><th>Cliente</th><th>Entrega</th><th>Total</th><th>Estado</th></tr></thead>
+            <tbody id="ultimosPedidos"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Mesas -->
+      <article class="dash-card">
+        <div class="dash-card-head">
+          <h2><i class="bi bi-grid-3x3-gap me-2"></i>Salón</h2>
+          <a th:href="@{/mesas}" class="dash-more">Ir a mesas <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <p class="dash-big" id="ocupacionTexto">—</p>
+        <div class="dash-progress" role="progressbar" aria-label="Ocupación de mesas">
+          <div class="dash-progress-bar" id="ocupacionBarra" style="width:0%"></div>
+        </div>
+        <ul class="dash-stats">
+          <li><span class="dot dot-free"></span>Libres <strong id="mesasLibres">—</strong></li>
+          <li><span class="dot dot-busy"></span>Ocupadas <strong id="mesasOcupadas">—</strong></li>
+          <li><span class="dot dot-kitchen"></span>Comandas activas <strong id="comandasActivas">—</strong></li>
+        </ul>
+      </article>
+
+      <!-- Reservas -->
+      <article class="dash-card dash-span-2" id="reservas">
+        <div class="dash-card-head">
+          <h2><i class="bi bi-calendar-event me-2"></i>Próximas reservas</h2>
+          <span class="dash-pill" id="reservasPendientes">—</span>
+        </div>
+        <ul class="dash-list" id="proximasReservas"></ul>
+      </article>
+
+      <!-- Pedidos por estado + poco stock -->
+      <article class="dash-card">
+        <div class="dash-card-head"><h2><i class="bi bi-pie-chart me-2"></i>Pedidos por estado</h2></div>
+        <div class="dash-chips" id="pedidosPorEstado"></div>
+        <div class="dash-card-head mt-4">
+          <h2><i class="bi bi-exclamation-triangle me-2"></i>Poco stock</h2>
+          <span class="dash-pill" id="stockMinimo"></span>
+        </div>
+        <ul class="dash-list dash-list-compact" id="pocoStock"></ul>
+      </article>
+    </section>
+  </main>
+
+  <script th:src="@{/js/admin-dashboard.js}"></script>
+</body>
+</html>

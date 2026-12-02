@@ -34,7 +34,7 @@ public class AuthController {
         session.setAttribute("admin", usuario.isAdmin());
 
         if (usuario.isAdmin()) {
-            return "redirect:/admin/pedidos";
+            return "redirect:/admin/dashboard";
         }
         return "redirect:/";
     }
