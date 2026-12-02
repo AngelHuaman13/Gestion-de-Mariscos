@@ -6,6 +6,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class AdminViewController {
+    @GetMapping({"/admin", "/admin/dashboard"})
+    public String dashboard(HttpSession session) {
+        if (!Boolean.TRUE.equals(session.getAttribute("admin"))) {
+            return "redirect:/login";
+        }
+        return "admin-dashboard";
+    }
+
     @GetMapping("/admin/pedidos")
     public String pedidos(HttpSession session) {
         if (!Boolean.TRUE.equals(session.getAttribute("admin"))) {

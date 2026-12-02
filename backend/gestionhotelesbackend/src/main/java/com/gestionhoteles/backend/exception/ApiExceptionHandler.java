@@ -39,6 +39,14 @@ public class ApiExceptionHandler {
         return response(HttpStatus.BAD_REQUEST, m);
     }
 
+    /** Respeta el codigo de ResponseStatusException (ej. 401 cuando no hay sesion de admin). */
+    @ExceptionHandler(org.springframework.web.server.ResponseStatusException.class)
+    ResponseEntity<Map<String,Object>> status(
+            org.springframework.web.server.ResponseStatusException e) {
+        HttpStatus s = HttpStatus.valueOf(e.getStatusCode().value());
+        return response(s, e.getReason() != null ? e.getReason() : s.getReasonPhrase());
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<Map<String,Object>> unexpected(Exception e) {
         log.error("ERROR INTERNO EN LA APLICACIÓN:", e);
