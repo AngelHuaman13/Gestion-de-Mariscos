@@ -406,3 +406,176 @@
 #checkoutForm .form-check {
     margin: 6px 0 24px;
 }
+
+/* =====================================================================
+ *  REDISEÑO DEL CARRITO (issue #36)
+ * ===================================================================== */
+.carrito-panel { width: 420px; max-width: 100%; }
+.carrito-header .offcanvas-title { color: #fff; }
+.carrito-header .btn-close { background: transparent var(--bs-btn-close-bg) center / 1em auto no-repeat !important; }
+.carrito-header-sub { color: rgba(255, 255, 255, 0.75); font-size: 0.8rem; }
+
+.carrito-vacio { margin: auto 0; color: #64748B; }
+.carrito-vacio i { color: #14B8C4; opacity: 0.6; }
+
+.carrito-lista { display: flex; flex-direction: column; gap: 12px; }
+.carrito-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px; border: 1px solid #E2EEF1;
+    border-radius: 14px; background: #fff;
+    box-shadow: 0 2px 8px rgba(11, 60, 93, 0.05);
+    transition: box-shadow 0.2s ease;
+}
+.carrito-item:hover { box-shadow: 0 6px 16px rgba(11, 60, 93, 0.1); }
+.carrito-item .carrito-item-img {
+    width: 72px; height: 72px; flex-shrink: 0;
+    object-fit: cover; border-radius: 10px;
+    background: linear-gradient(135deg, #E6F7F9, #F5FAFB);
+}
+.carrito-item-nombre { color: #0B3C5D; font-weight: 700; line-height: 1.2; }
+.carrito-item-precio { color: #64748B; font-size: 0.82rem; }
+
+.carrito-cantidad {
+    display: inline-flex; align-items: center; gap: 2px; margin-top: 8px;
+    padding: 2px; border-radius: 999px; background: #F1F7F9;
+}
+.carrito-cantidad button {
+    width: 30px; height: 30px; padding: 0; border: none; border-radius: 50%;
+    background: #fff !important; color: #0B3C5D; font-size: 0.9rem;
+    box-shadow: 0 1px 3px rgba(11, 60, 93, 0.12);
+}
+.carrito-cantidad button:hover:not(:disabled) { background: #14B8C4 !important; color: #fff; }
+.carrito-cantidad button:disabled { opacity: 0.4; cursor: not-allowed; }
+.carrito-cantidad span { min-width: 28px; text-align: center; font-weight: 700; color: #0B3C5D; }
+
+.carrito-item-lado {
+    display: flex; flex-direction: column; align-items: flex-end;
+    justify-content: space-between; align-self: stretch; gap: 8px;
+}
+.carrito-eliminar {
+    width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%;
+    background: transparent !important; color: #94A3B8; font-size: 0.85rem;
+}
+.carrito-eliminar:hover { background: #FDECEA !important; color: #C0392B; }
+.carrito-item-subtotal { color: #0B3C5D; font-size: 1rem; }
+
+.carrito-resumen {
+    margin-top: 20px; padding: 16px; border: none; border-radius: 14px;
+    background: #F5FAFB;
+}
+.carrito-linea {
+    display: flex; justify-content: space-between; gap: 12px;
+    margin-bottom: 8px; color: #475569; font-size: 0.92rem;
+}
+.carrito-linea-nota span:last-child { color: #94A3B8; font-size: 0.82rem; }
+.carrito-linea-total {
+    align-items: center; margin: 12px 0 16px; padding-top: 12px;
+    border-top: 1px dashed #CBD5E1; color: #0B3C5D; font-weight: 700; font-size: 1.05rem;
+}
+.carrito-linea-total .carrito-total { font-size: 1.5rem; }
+
+@media (max-width: 400px) {
+    .carrito-item .carrito-item-img { width: 56px; height: 56px; }
+}
+
+/* =====================================================================
+ *  CARRITO - PASO "TUS DATOS" Y CONFIRMACIÓN (issue #36)
+ * ===================================================================== */
+#cartPanel #checkoutForm {
+    margin-top: 0; padding-top: 0; border-top: none;
+}
+
+/* Indicador de pasos */
+.carrito-pasos {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px; font-size: 0.85rem; font-weight: 600;
+}
+.carrito-pasos .paso { display: inline-flex; align-items: center; gap: 6px; color: #94A3B8; white-space: nowrap; }
+.carrito-pasos .paso i,
+.carrito-pasos .paso b {
+    display: inline-grid; place-items: center;
+    width: 24px; height: 24px; border-radius: 50%; font-size: 0.75rem; font-style: normal;
+}
+.carrito-pasos .paso.hecho { color: #10B981; }
+.carrito-pasos .paso.hecho i { background: #D1FAE5; }
+.carrito-pasos .paso.activo { color: #0B3C5D; }
+.carrito-pasos .paso.activo b { background: #0B3C5D; color: #fff; }
+.carrito-pasos .paso-linea { flex: 1; height: 2px; background: linear-gradient(90deg, #10B981, #CBD5E1); }
+
+.carrito-volver {
+    padding: 4px 0; margin-bottom: 12px; border: none;
+    background: transparent !important; color: #0E5A7A; font-size: 0.9rem; font-weight: 600;
+}
+.carrito-volver:hover { color: #14B8C4; text-decoration: underline; }
+
+.carrito-mini-resumen {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; margin-bottom: 20px; border-radius: 12px;
+    background: #F5FAFB; color: #475569; font-size: 0.9rem;
+}
+.carrito-mini-resumen strong { color: #FF6B5B; font-size: 1.1rem; }
+
+#cartPanel .carrito-subtitulo {
+    margin: 0 0 12px; color: #0B3C5D; font-family: inherit;
+    font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* Tarjetas Delivery / Recojo */
+.entrega-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.entrega-card { position: relative; margin: 0; cursor: pointer; }
+.entrega-card input { position: absolute; opacity: 0; pointer-events: none; }
+.entrega-contenido {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 14px 8px; border: 2px solid #E2EEF1; border-radius: 14px;
+    background: #fff; color: #475569; text-align: center;
+    transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.entrega-contenido i { font-size: 1.6rem; color: #94A3B8; }
+.entrega-contenido strong { color: #0B3C5D; }
+.entrega-contenido small { color: #94A3B8; font-size: 0.75rem; }
+.entrega-card:hover .entrega-contenido { border-color: #A5E4EA; }
+.entrega-card input:checked + .entrega-contenido {
+    border-color: #14B8C4; background: #ECFAFB;
+    box-shadow: 0 4px 14px rgba(20, 184, 196, 0.2);
+}
+.entrega-card input:checked + .entrega-contenido i { color: #14B8C4; }
+.entrega-card input:focus-visible + .entrega-contenido { outline: 3px solid rgba(20, 184, 196, 0.4); }
+
+#cartPanel #checkoutForm .form-control { margin-bottom: 14px !important; }
+.carrito-nota { margin: -6px 0 14px; color: #64748B; font-size: 0.8rem; }
+
+#orderSubmit { padding: 12px 16px; }
+
+/* Pedido confirmado */
+.carrito-confirmacion { margin: auto 0; padding: 12px 4px; }
+.confirmacion-icono {
+    display: grid; place-items: center;
+    width: 76px; height: 76px; margin: 0 auto 16px; border-radius: 50%;
+    background: #D1FAE5; color: #10B981; font-size: 2.4rem;
+    animation: confirmacion-pop 0.45s ease;
+}
+.carrito-confirmacion h3 { color: #0B3C5D; font-family: inherit; font-weight: 700; }
+.confirmacion-total { margin: 4px 0 8px; color: #FF6B5B; font-size: 1.8rem; font-weight: 800; }
+.carrito-confirmacion .btn { padding: 12px 16px; }
+
+@keyframes confirmacion-pop {
+    0%   { transform: scale(0.4); opacity: 0; }
+    70%  { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+/* Checkbox "Quiero que me llamen": index.css pone fondo a todos los input
+   con !important y eso borraba el check. Aquí se restaura solo en el carrito. */
+#cartPanel .form-check-input {
+    width: 1.2em; height: 1.2em; margin-top: 0.15em; cursor: pointer;
+    background: #fff no-repeat center / 0.85em !important;
+    border: 2px solid #94A3B8 !important;
+    border-radius: 6px;
+}
+#cartPanel .form-check-input:checked {
+    background-color: #14B8C4 !important;
+    border-color: #14B8C4 !important;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e") !important;
+}
+#cartPanel .form-check-input:focus { box-shadow: 0 0 0 3px rgba(20, 184, 196, 0.25) !important; }
+#cartPanel .form-check-label { cursor: pointer; }
