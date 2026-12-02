@@ -12,3 +12,6 @@ mysql-strategy.yaml
 .env
 .env.*
 !.env.example
+
+# IntelliJ
+.idea/
