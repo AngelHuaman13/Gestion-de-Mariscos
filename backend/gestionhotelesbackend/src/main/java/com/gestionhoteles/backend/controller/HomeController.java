@@ -11,6 +11,11 @@ public class HomeController {
         return "index";
     }
 
+    @GetMapping("/productos")
+    public String productos() {
+        return "productos";
+    }
+
     @GetMapping("/login")
     public String login() {
         return "login";

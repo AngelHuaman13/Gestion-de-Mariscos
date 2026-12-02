@@ -8,7 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
 <link th:href="@{/css/mesas.css}" rel="stylesheet">
+<script th:src="@{/js/theme.js}"></script>
 </head>
 <body>
 
@@ -21,6 +23,7 @@
     </div>
   </div>
   <div class="salon-acciones">
+    <button type="button" class="btn-linea claro btn-tema" data-theme-toggle aria-label="Cambiar entre modo claro y oscuro"><i class="bi bi-moon-stars"></i></button>
     <a class="btn-linea claro" th:href="@{/}">Ir a la tienda</a>
     <button id="btnActualizar" type="button" class="btn-coral">Actualizar</button>
   </div>

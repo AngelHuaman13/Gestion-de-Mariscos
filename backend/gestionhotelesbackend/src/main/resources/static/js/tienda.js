@@ -89,11 +89,38 @@ document.addEventListener('DOMContentLoaded', () => {
     grid.innerHTML = '<p class="text-center">Cargando productos…</p>';
     try {
       const products = await request(term ? `${api}/productos/buscar?nombre=${encodeURIComponent(term)}` : `${api}/productos`);
-      grid.replaceChildren();
-      if (!products.length) { grid.innerHTML = '<p class="text-center">No encontramos productos con ese nombre.</p>'; return; }
-      products.forEach(product => grid.appendChild(productCard(product)));
+      allProducts = products;
+      currentTerm = term;
+      renderProducts();
     } catch (error) { grid.innerHTML = `<p class="text-center text-danger">No se pudieron cargar los productos: ${escapeText(error.message)}</p>`; }
   }
+
+  // Filtros (Todos / Fresco / Congelado), orden y limite (data-limit en el grid)
+  let allProducts = [];
+  let currentTerm = '';
+  const filterBar = document.getElementById('productFilters');
+  const sortSelect = document.getElementById('productSort');
+  const countLabel = document.getElementById('productCount');
+  function renderProducts() {
+    const tipo = filterBar?.querySelector('.active')?.dataset.filter || 'Todos';
+    let list = tipo === 'Todos' ? [...allProducts] : allProducts.filter(p => p.tipo === tipo);
+    const orden = sortSelect?.value || '';
+    if (orden === 'precio-asc') list.sort((a, b) => a.precio - b.precio);
+    else if (orden === 'precio-desc') list.sort((a, b) => b.precio - a.precio);
+    else if (orden === 'nombre') list.sort((a, b) => String(a.nombre).localeCompare(b.nombre, 'es'));
+    const limit = Number(grid.dataset.limit || 0);
+    if (limit && !currentTerm) list = list.slice(0, limit);
+    if (countLabel) countLabel.textContent = `${list.length} producto(s)`;
+    grid.replaceChildren();
+    if (!list.length) { grid.innerHTML = '<p class="text-center text-secondary py-4">No encontramos productos con esos filtros.</p>'; return; }
+    list.forEach(product => grid.appendChild(productCard(product)));
+  }
+  filterBar?.addEventListener('click', event => {
+    const chip = event.target.closest('[data-filter]'); if (!chip) return;
+    filterBar.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b === chip));
+    renderProducts();
+  });
+  sortSelect?.addEventListener('change', renderProducts);
 
   function productCard(p) {
     const col = document.createElement('div'); col.className = 'col-12 col-sm-6 col-lg-3';
@@ -102,10 +129,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const img = document.createElement('img'); img.className = 'card-img-top producto-img'; img.alt = p.nombre || 'Producto marino';
     img.src = p.imagen ? `/img/${encodeURIComponent(p.imagen)}` : '/img/placeholder.svg'; img.onerror = () => { img.onerror = null; img.src = '/img/placeholder.svg'; };
     wrap.appendChild(img);
+    if (p.tipo) { const tag = document.createElement('span'); tag.className = 'producto-badge'; tag.textContent = p.tipo; wrap.appendChild(tag); }
+    if (p.stock > 0 && p.stock <= 5) { const low = document.createElement('span'); low.className = 'stock-tag'; low.textContent = '¡Últimas unidades!'; wrap.appendChild(low); }
     const body = document.createElement('div'); body.className = 'card-body d-flex flex-column';
     const title = document.createElement('h3'); title.className = 'h5 card-title producto-nombre'; title.textContent = p.nombre;
     const desc = document.createElement('p'); desc.className = 'card-text producto-desc'; desc.textContent = p.descripcion || `${p.tipo || 'Marisco'} · ${p.origen || 'Costa peruana'}`;
-    const details = document.createElement('p'); details.className = 'small text-muted'; details.textContent = `${p.presentacion || ''}${p.origen ? ' · ' + p.origen : ''} · Stock: ${p.stock}`;
+    const details = document.createElement('p'); details.className = 'small text-muted'; details.textContent = `${p.presentacion || ''}${p.origen ? ' · ' + p.origen : ''}`;
     const row = document.createElement('div'); row.className = 'd-flex justify-content-between align-items-center mt-auto mb-3';
     const price = document.createElement('span'); price.className = 'producto-precio'; price.textContent = money(p.precio); row.appendChild(price);
     const button = document.createElement('button'); button.type = 'button'; button.className = 'btn btn-agregar w-100'; button.dataset.productId = p.idProducto; button.textContent = p.stock > 0 ? 'Agregar al carrito' : 'Sin stock'; button.disabled = p.stock <= 0;
@@ -184,8 +213,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const reservationForm = document.getElementById('reservationForm');
   const reservationDate = document.getElementById('reservationDate');
   const localNow = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
-  reservationDate.min = localNow.toISOString().slice(0, 16);
-  reservationForm.addEventListener('submit', async event => {
+  if (reservationDate) reservationDate.min = localNow.toISOString().slice(0, 16);
+  reservationForm?.addEventListener('submit', async event => {
     event.preventDefault();
     if (!reservationForm.reportValidity()) return;
     const message = document.getElementById('reservationMessage');
@@ -202,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) { message.className = 'small text-danger'; message.textContent = error.message; }
     finally { submit.disabled = false; }
   });
-  document.getElementById('contactForm').addEventListener('submit', async event => {
+  document.getElementById('contactForm')?.addEventListener('submit', async event => {
     event.preventDefault();
     const f = event.currentTarget;
     const reglas = {

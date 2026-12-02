@@ -329,3 +329,47 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--coral); outline
         width: 100%;
     }
 }
+/* =====================================================================
+ *  MODO OSCURO - Salon (/mesas). Se activa con <html data-theme="dark">.
+ * ===================================================================== */
+[data-theme="dark"] {
+    color-scheme: dark;
+    --lienzo: #0B1622;
+    --texto: #E2E8F0;
+    --suave: #94A3B8;
+    --borde: #22364A;
+    --espuma: #1A2B3B;
+}
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] .salon-resumen strong,
+[data-theme="dark"] .precio,
+[data-theme="dark"] .total-fila strong { color: #F1F5F9; }
+
+[data-theme="dark"] .salon-header { background: #08111B; border-bottom: 1px solid #22364A; }
+[data-theme="dark"] .oferta-semana { background: linear-gradient(120deg, #0E2A3F 0%, #0B3C5D 100%); }
+[data-theme="dark"] .mesa { background: #13212F; }
+
+[data-theme="dark"] .cat,
+[data-theme="dark"] .plato,
+[data-theme="dark"] .resumen-col {
+    background: #13212F;
+    border-color: #22364A;
+    color: #E2E8F0;
+}
+[data-theme="dark"] .cat[aria-selected="true"] { background: #14B8C4; border-color: #14B8C4; color: #fff; }
+[data-theme="dark"] .cant-ctrl button.menos { background: #1A2B3B; color: #E2E8F0; }
+[data-theme="dark"] .lineas li { border-color: #22364A; }
+
+[data-theme="dark"] .modal-content { background: #0B1622; color: #E2E8F0; }
+[data-theme="dark"] .btn-linea { border-color: #7DD3FC; color: #7DD3FC; }
+[data-theme="dark"] .btn-linea:hover { background: #7DD3FC; color: #0B1622; }
+[data-theme="dark"] .btn-linea.claro { border-color: #7fb0c2; color: #fff; }
+[data-theme="dark"] .btn-linea.claro:hover { background: #fff; color: #0B1622; }
+
+[data-theme="dark"] .aviso-alerta { background: #3A2E12; border-color: #6B5520; color: #F5D98A; }
+[data-theme="dark"] .aviso-error { background: #3A1A18; border-color: #6B2C27; color: #F7B4AE; }
+
+/* Boton de tema en la cabecera */
+.btn-tema { padding-left: 14px; padding-right: 14px; font-size: 1.05rem; line-height: 1; }
