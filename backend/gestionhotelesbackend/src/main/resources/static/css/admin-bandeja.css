@@ -1,0 +1,71 @@
+/* Bandeja de entrada del administrador (mensajes de contacto y reservas de mesa).
+   La base visual (cabecera, tarjetas, tabla y pie) viene de admin-pedidos.css. */
+
+/* Pestañas */
+.inbox-tabs { display: flex; flex-wrap: wrap; gap: .6rem; border: 0; }
+.inbox-tabs .nav-link { display: inline-flex; align-items: center; gap: .5rem; padding: .7rem 1.1rem; border: 1px solid #c9e7e8; border-radius: 14px; background: rgba(255, 255, 255, .88); color: #285964; font-size: .95rem; font-weight: 700; }
+.inbox-tabs .nav-link:hover { background: #fff; color: #073b4c; }
+.inbox-tabs .nav-link.active { border-color: #073b4c; background: #073b4c; color: #fff; box-shadow: 0 10px 24px rgba(7, 59, 76, .18); }
+.inbox-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.55rem; height: 1.55rem; padding: 0 .45rem; border-radius: 999px; background: #d9480f; color: #fff; font-size: .8125rem; font-weight: 800; }
+.inbox-badge[hidden] { display: none; }
+
+/* Filtros y ayuda */
+.inbox-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.btn-filter { border: 1px solid #c9e7e8; background: #fff; color: #285964; font-size: .9rem; font-weight: 650; }
+.btn-filter:hover { background: #f1fbfb; color: #073b4c; }
+.btn-check:checked + .btn-filter { border-color: #18a785; background: #18a785; color: #fff; }
+.btn-check:focus-visible + .btn-filter { box-shadow: 0 0 0 .2rem rgba(24, 167, 133, .3); }
+.inbox-hint { margin: 0; color: #3f5f69; font-size: .875rem; }
+
+/* Mensajes de contacto */
+.message-list { display: grid; gap: 1rem; }
+.message-card { padding: 1.25rem 1.35rem; border: 1px solid #d8ecec; border-left: 6px solid #d8ecec; border-radius: 18px; background: #fff; box-shadow: 0 10px 26px rgba(16, 64, 78, .08); }
+.message-card.unread { border-left-color: #18a785; background: linear-gradient(90deg, #f0fbf7, #fff 45%); }
+.message-head { display: flex; align-items: flex-start; gap: .85rem; }
+.message-avatar { display: grid; flex: 0 0 auto; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #e7f6f6; color: #176373; font-weight: 800; }
+.message-card.unread .message-avatar { background: #18a785; color: #fff; }
+.message-from { flex: 1 1 auto; min-width: 0; }
+.message-name { color: #17313d; font-size: 1rem; }
+.new-pill { display: inline-block; margin-left: .45rem; padding: .1rem .55rem; border-radius: 999px; background: #d9480f; color: #fff; font-size: .8125rem; font-weight: 750; vertical-align: .1em; }
+.message-email { display: block; color: #176373; font-size: .9rem; overflow-wrap: anywhere; }
+.message-date { flex: 0 0 auto; color: #3f5f69; font-size: .875rem; white-space: nowrap; }
+.message-subject { margin: .9rem 0 .35rem; color: #073b4c; font-size: 1.05rem; font-weight: 700; }
+.message-card.unread .message-subject { font-weight: 800; }
+.message-body { margin: 0; color: #2c4752; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.message-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.message-actions .btn { border-radius: 10px; font-size: .875rem; font-weight: 650; }
+.btn-reply { background: #073b4c; color: #fff; }
+.btn-reply:hover, .btn-reply:focus { background: #0b5268; color: #fff; }
+
+/* Estado vacío */
+.inbox-empty { padding: 2.5rem 1rem; border: 1px dashed #bcdedf; border-radius: 18px; background: rgba(255, 255, 255, .78); color: #3f5f69; text-align: center; }
+.inbox-empty i { display: block; margin-bottom: .5rem; color: #18a785; font-size: 2rem; }
+.inbox-empty p { margin: 0; font-weight: 600; }
+td .inbox-empty { border: 0; background: transparent; }
+
+/* Reservas de mesa */
+.reservation-when { color: #17313d; font-weight: 700; white-space: nowrap; }
+.phone-link { color: #176373; font-weight: 650; text-decoration: none; white-space: nowrap; }
+.phone-link:hover { text-decoration: underline; }
+.whatsapp-link { display: inline-flex; align-items: center; gap: .25rem; margin-top: .2rem; color: #128c4a; font-size: .875rem; font-weight: 650; text-decoration: none; }
+.whatsapp-link:hover { text-decoration: underline; }
+.guests-pill { display: inline-block; padding: .35rem .65rem; border-radius: 999px; background: #e7f6f6; color: #176373; font-size: .875rem; font-weight: 750; white-space: nowrap; }
+.reservation-note { max-width: 280px; color: #2c4752; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reservation-status { min-width: 200px; font-weight: 650; }
+.reservation-status.estado-pendiente { border-color: #e0a030; background-color: #fff7e6; color: #6b4300; }
+.reservation-status.estado-confirmada { border-color: #18a785; background-color: #e9f8f3; color: #0d6b54; }
+.reservation-status.estado-cancelada { border-color: #d0544f; background-color: #fdeeee; color: #8f2724; }
+tr.estado-cancelada .reservation-when, tr.estado-cancelada .guests-pill { text-decoration: line-through; opacity: .7; }
+
+/* Confirmación y avisos */
+.inbox-modal { border: 0; border-radius: 18px; }
+.inbox-modal .modal-title { color: #073b4c; font-weight: 750; }
+.delete-subject { padding: .6rem .8rem; border-radius: 10px; background: #f3f8f9; color: #17313d; font-weight: 650; overflow-wrap: anywhere; }
+.inbox-toast { border: 0; border-radius: 12px; background: #073b4c; color: #fff; font-weight: 600; }
+
+@media (max-width: 576px) {
+  .inbox-tabs .nav-item { flex: 1 1 100%; }
+  .inbox-tabs .nav-link { width: 100%; justify-content: center; }
+  .message-head { flex-wrap: wrap; }
+  .message-date { order: 3; width: 100%; padding-left: 3.6rem; }
+}
